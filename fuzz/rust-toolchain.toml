@@ -1,0 +1,4 @@
+# libFuzzer instrumentation needs nightly; the rest of the crate builds on stable.
+[toolchain]
+channel = "nightly-2026-11-04"
+profile = "minimal"

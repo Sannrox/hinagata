@@ -11,3 +11,4 @@ validate:
 	cargo fmt --check
 	cargo clippy --all-targets --locked -- -D warnings
 	bash scripts/validate-release.sh
+	python3 scripts/fuzz.py --self-test

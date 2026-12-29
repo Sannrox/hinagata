@@ -288,6 +288,25 @@ pub(crate) fn read_graph(bytes: &[u8]) -> Result<(Vec<GraphValue>, Vec<GraphValu
     Ok((read, outputs))
 }
 
+/// Reads `bytes` as registration does and panics when the graph it returns is
+/// past the reader's limits. Called by the `read_graph` fuzz target and by the
+/// test that replays its seeds.
+#[cfg(any(test, fuzzing))]
+pub fn fuzz_read_graph(bytes: &[u8]) {
+    let Ok((inputs, outputs)) = read_graph(bytes) else {
+        return;
+    };
+    assert!(inputs.len() + outputs.len() <= MAX_VALUES);
+    for value in inputs.iter().chain(&outputs) {
+        assert!(
+            value
+                .shape
+                .as_ref()
+                .is_none_or(|dims| dims.len() <= MAX_DIMS)
+        );
+    }
+}
+
 /// Check a declared signature against the graph: the same input and output
 /// names, and every type and shape the graph states equal. What the graph
 /// leaves open is taken as declared.
@@ -730,6 +749,21 @@ mod tests {
         };
         let bytes = onnx::ModelProto { graph: Some(graph) }.encode_to_vec();
         assert!(read_graph(&bytes).unwrap_err().contains("more than"));
+    }
+
+    #[test]
+    fn fuzz_seeds_and_saved_inputs_are_read_without_panicking() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/fuzz/seeds/read_graph");
+        let mut graphs = 0;
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            println!("{}", path.display());
+            let bytes = std::fs::read(path).unwrap();
+            fuzz_read_graph(&bytes);
+            graphs += usize::from(read_graph(&bytes).is_ok());
+        }
+        // The fuzzer starts from real graphs, not only from refused bytes.
+        assert!(graphs > 0);
     }
 
     #[test]
