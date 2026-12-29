@@ -198,7 +198,9 @@ and variables; use `PascalCase` for types and traits; use
 `SCREAMING_SNAKE_CASE` for constants. Prefer explicit fail-closed checks
 (missing credentials, unsigned manifests, digest mismatch, schema drift) over
 silent degradation. Keep the binary thin; put logic in the library so tests
-and hosts can embed the registry without shelling out.
+and hosts can embed the registry without shelling out. Clippy rejects `unwrap`,
+`expect`, `panic!` and `unsafe` in library code; an exception carries
+`#[expect(<lint>, reason = "...")]`.
 
 ## Testing Guidelines
 
