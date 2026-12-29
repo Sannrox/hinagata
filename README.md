@@ -182,7 +182,8 @@ Hinagata stores no predictions or labels. The caller joins labels to its own pre
 ## Development
 
 `make validate` runs formatting and lints, `make test` the test suite, and
-`make test-integration` the integration tests. Decisions live under
+`make test-integration` the integration tests. [fuzz/](fuzz/README.md) fuzzes the
+model graph reader. Decisions live under
 [docs/decisions/](docs/decisions/README.md), the agent workflow in
 [AGENTS.md](AGENTS.md), and release notes in [CHANGELOG.md](CHANGELOG.md).
 

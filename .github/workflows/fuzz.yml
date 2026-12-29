@@ -1,0 +1,24 @@
+name: Fuzz
+# Not a pull request check: a search has no fixed end. The log is public, so
+# scripts/fuzz.py keeps a failing input out of it, and nothing is uploaded.
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  read-graph:
+    name: Model graph reader
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: python3 scripts/fuzz.py --seconds 900

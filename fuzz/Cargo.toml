@@ -1,0 +1,25 @@
+# Fuzz targets, outside the default build. Run them with scripts/fuzz.py; see
+# README.md in this directory.
+[package]
+name = "hinagata-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+hinagata = { path = ".." }
+libfuzzer-sys = "0.4.13"
+
+[[bin]]
+name = "read_graph"
+path = "fuzz_targets/read_graph.rs"
+test = false
+doc = false
+bench = false
+
+# Its own workspace, so the root build, lockfile, and license gate stay as
+# they are.
+[workspace]

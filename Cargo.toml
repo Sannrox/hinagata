@@ -40,6 +40,10 @@ rcgen = "0.14"
 tempfile = "3.27.0"
 tokio = { version = "1", default-features = false, features = ["io-util"] }
 
+# Set by cargo-fuzz when it builds this crate for the targets in fuzz/.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
+
 # Dependencies build without debug info in dev and test builds: backtraces
 # and debuggers keep full detail for workspace crates, and build directories
 # stay a fraction of the size.
